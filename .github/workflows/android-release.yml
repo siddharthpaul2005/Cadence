@@ -3,10 +3,10 @@ name: Android Build & Release
 on:
   push:
     branches:
-      - main
-      - master
+      - "**"
     tags:
       - "v*"
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build-and-release:
-    name: Build, Test & Publish APK
+    name: Test, Build APK & Publish Release
     runs-on: ubuntu-latest
 
     steps:
@@ -26,6 +26,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Set up Android SDK & accept licenses
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
       - name: Restore signing keystore for Google Sign-In parity
         run: |
@@ -76,6 +82,7 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub Release
+        if: ${{ github.event_name != 'pull_request' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
