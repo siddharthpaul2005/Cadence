@@ -50,11 +50,13 @@
 
 This repository includes `.github/workflows/android-release.yml`, which runs automatically on every push, pull request, or manual dispatch via **Actions → Android Build & Release → Run workflow**:
 
-> **One-time GitHub Secret required:** Because `app/google-services.json` is excluded from GitHub syncs, copy the contents of `app/google-services.json` from your local/AI Studio workspace into a repository secret named **`GOOGLE_SERVICES_JSON`** (**Settings → Secrets and variables → Actions → New repository secret**).
+> **One-time GitHub Secrets required:** Because `app/google-services.json` and `debug.keystore.base64` are excluded from GitHub syncs, add two repository secrets under **Settings → Secrets and variables → Actions → New repository secret**:
+> 1. **`GOOGLE_SERVICES_JSON`** — contents of `app/google-services.json` from your workspace.
+> 2. **`DEBUG_KEYSTORE_BASE64`** — contents of `debug.keystore.base64` from your workspace (required so the APK's signing SHA-1 matches Firebase for Google Sign-In; if omitted, CI generates a temporary debug keystore).
 
-1. Restores `app/google-services.json` from `GOOGLE_SERVICES_JSON` and the registered debug signing keystore (`debug.keystore.base64`).
+1. Restores `app/google-services.json` and `debug.keystore`.
 2. Runs Robolectric unit and Compose UI tests (`./gradlew :app:testDebugUnitTest`).
-3. Builds an installable APK (`Cadence-<version>-debug.apk`). Because it is signed with the registered debug keystore, Google Sign-In and Firestore work immediately on physical devices.
+3. Builds an installable APK (`Cadence-<version>-debug.apk`). When `DEBUG_KEYSTORE_BASE64` is provided, Google Sign-In and Firestore work immediately on physical devices.
 4. Publishes the APK under **GitHub → Releases** (and uploads it as a workflow artifact).
 
 ### Optional: Publishing Signed Release Builds via CI
