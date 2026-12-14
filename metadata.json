@@ -1,0 +1,6 @@
+{
+  "name": "Cadence",
+  "description": "Track daily deep-work hours, custom day start/end schedules, expandable academic, career, and research milestones, and weekly progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

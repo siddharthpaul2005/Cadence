@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Cadence</string>
+    <string name="auth_hero_content_desc">Geometric deep work rhythm illustration</string>
+    <string name="auth_tagline">DEEP WORK &amp; MASTERY COCKPIT</string>
+    <string name="auth_headline">Own every 10-hour day.</string>
+    <string name="auth_subheadline">Track your daily non-negotiable engineering blocks, customize your day start &amp; end window, and evolve academic, research, and career milestones week by week.</string>
+    <string name="auth_feature_routine_title">Live Focus Timers &amp; Quick Logs</string>
+    <string name="auth_feature_routine_desc">DSA, System Design, Spring Boot, ML, Open Source, Dev &amp; Memory.</string>
+    <string name="auth_feature_milestones_title">Evolving Sub-Milestones</string>
+    <string name="auth_feature_milestones_desc">Break every pillar into concrete Career, Academic, Research &amp; Life goals.</string>
+    <string name="auth_feature_weekly_title">Custom Day Window &amp; Weekly Analytics</string>
+    <string name="auth_feature_weekly_desc">Set when your day starts and ends, monitor pacing, and build weekly streaks.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_weekly">Weekly</string>
+    <string name="nav_roadmap">Milestones</string>
+</resources>

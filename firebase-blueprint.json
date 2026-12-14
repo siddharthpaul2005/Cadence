@@ -1,0 +1,265 @@
+{
+  "entities": {
+    "UserScheduleProfile": {
+      "title": "UserScheduleProfile",
+      "description": "User's customizable day start/end schedule, daily 10h target, and active live timer state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID."
+        },
+        "dayStartMinute": {
+          "type": "integer",
+          "description": "Minutes from midnight when the user's day starts (0-1439)."
+        },
+        "dayEndMinute": {
+          "type": "integer",
+          "description": "Minutes from midnight when the user's day ends (0-1439)."
+        },
+        "dailyTargetMinutes": {
+          "type": "integer",
+          "description": "Daily non-negotiable deep-work target in minutes (default 600)."
+        },
+        "weeklyTargetDays": {
+          "type": "integer",
+          "description": "Target deep-work days per week (1-7)."
+        },
+        "seededDefaults": {
+          "type": "boolean",
+          "description": "Whether initial routine tracks have been seeded."
+        },
+        "activeTimerTrackId": {
+          "type": "string",
+          "description": "Currently active stopwatch track ID or empty string when idle."
+        },
+        "activeTimerStartEpochMs": {
+          "type": "integer",
+          "description": "Epoch milliseconds when current focus timer started, or 0 when idle."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "dayStartMinute",
+        "dayEndMinute",
+        "dailyTargetMinutes",
+        "weeklyTargetDays",
+        "seededDefaults",
+        "activeTimerTrackId",
+        "activeTimerStartEpochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FocusTrack": {
+      "title": "FocusTrack",
+      "description": "A daily focus discipline or study block across Career, Academic, Research, or Life domains.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Name of the daily block (e.g., DSA, System Design, Python ML)."
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["CAREER", "ACADEMIC", "RESEARCH", "LIFE"],
+          "description": "Life/career pillar category."
+        },
+        "minTargetMinutes": {
+          "type": "integer",
+          "description": "Minimum daily target in minutes."
+        },
+        "maxTargetMinutes": {
+          "type": "integer",
+          "description": "Maximum daily target in minutes."
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["teal", "indigo", "amber", "violet", "emerald", "sky", "rose", "gold"],
+          "description": "Color token key for UI progress bars."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display ordering index."
+        },
+        "flexible": {
+          "type": "boolean",
+          "description": "Whether this is a flexible rest-of-day track such as Memory Mastery."
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Whether the track is archived from daily active tracking."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "domain",
+        "minTargetMinutes",
+        "maxTargetMinutes",
+        "accentColor",
+        "sortOrder",
+        "flexible",
+        "archived",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "An evolving sub-milestone attached to a FocusTrack for academic, career, research, or life goals.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "trackId": {
+          "type": "string",
+          "description": "Parent FocusTrack document ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Sub-milestone objective title."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional implementation or study notes."
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["CAREER", "ACADEMIC", "RESEARCH", "LIFE"],
+          "description": "Domain classification."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["HIGH", "MEDIUM", "LOW"],
+          "description": "Milestone urgency level."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion state."
+        },
+        "targetDateKey": {
+          "type": "string",
+          "description": "Optional target date YYYY-MM-DD or empty string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "trackId",
+        "title",
+        "notes",
+        "domain",
+        "priority",
+        "completed",
+        "targetDateKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyLog": {
+      "title": "DailyLog",
+      "description": "Per-day progress record keyed by YYYY-MM-DD storing logged minutes per track and daily reflection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Date key in YYYY-MM-DD format."
+        },
+        "totalMinutes": {
+          "type": "integer",
+          "description": "Total logged deep-work minutes for the day."
+        },
+        "trackMinutes": {
+          "type": "object",
+          "description": "Map of trackId to logged minutes for that day."
+        },
+        "reflectionNote": {
+          "type": "string",
+          "description": "End-of-day summary or memory recall note."
+        },
+        "focusRating": {
+          "type": "integer",
+          "description": "Self-rated daily focus score from 0 (unrated) to 5."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "totalMinutes",
+        "trackMinutes",
+        "reflectionNote",
+        "focusRating",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserScheduleProfile" },
+      "description": "Stores the user's day start/end schedule, daily target, and live timer metadata."
+    },
+    "/users/{userId}/tracks/{trackId}": {
+      "schema": { "$ref": "#/entities/FocusTrack" },
+      "description": "Stores the user's customizable daily deep-work blocks and domain tracks."
+    },
+    "/users/{userId}/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/Milestone" },
+      "description": "Stores sub-milestones linked to focus tracks for academic, career, research, and life goals."
+    },
+    "/users/{userId}/dailyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyLog" },
+      "description": "Stores daily logged minutes per track and daily reflection notes."
+    }
+  }
+}
