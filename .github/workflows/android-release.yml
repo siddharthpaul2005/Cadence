@@ -2,10 +2,6 @@ name: Android Build & Release
 
 on:
   push:
-    branches:
-      - "**"
-    tags:
-      - "v*"
   pull_request:
   workflow_dispatch:
 
@@ -27,7 +23,7 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK & accept licenses
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Accept Android SDK licenses
@@ -51,15 +47,19 @@ jobs:
       - name: Build installable debug APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
-      - name: Optional signed release APK (when release secrets are configured)
-        if: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
+      - name: Build optional signed release APK
         env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
         run: |
-          echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > "${KEYSTORE_PATH}"
-          ./gradlew :app:assembleRelease --no-daemon
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+            ./gradlew :app:assembleRelease --no-daemon
+          else
+            echo "Release signing secrets not configured; publishing debug APK."
+          fi
 
       - name: Stage APK release assets
         run: |
@@ -82,11 +82,11 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub Release
-        if: ${{ github.event_name != 'pull_request' }}
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           name: Cadence ${{ env.RELEASE_TAG }}
           files: dist/*.apk
           generate_release_notes: true
-          make_latest: true
+          make_latest: "true"
