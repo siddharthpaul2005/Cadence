@@ -50,14 +50,25 @@
 
 This repository includes `.github/workflows/android-release.yml`, which runs automatically on every push, pull request, or manual dispatch via **Actions → Android Build & Release → Run workflow**:
 
-> **One-time GitHub Secrets required:** Because `app/google-services.json` and `debug.keystore.base64` are excluded from GitHub syncs, add two repository secrets under **Settings → Secrets and variables → Actions → New repository secret**:
-> 1. **`GOOGLE_SERVICES_JSON`** — contents of `app/google-services.json` from your workspace.
-> 2. **`DEBUG_KEYSTORE_BASE64`** — contents of `debug.keystore.base64` from your workspace (required so the APK's signing SHA-1 matches Firebase for Google Sign-In; if omitted, CI generates a temporary debug keystore).
+> **Important for Google Sign-In on GitHub-built APKs:**
+> Because AI Studio hides `debug.keystore` / `debug.keystore.base64` from GitHub syncs, a CI build without `DEBUG_KEYSTORE_BASE64` generates a fresh temporary keystore whose SHA-1 is **not** registered in Firebase—causing Google Sign-In to cancel right after selecting an account.
+>
+> You have two ways to get working Google Sign-In:
+> - **Fastest (Zero Firebase setup):** Generate/download the APK directly from AI Studio's **Settings** menu (already signed with the pre-registered SHA-1 `2E:98:5C:66:53:7F:C5:A3:44:B0:52:6A:AC:4F:10:FE:26:03:7B:99`).
+> - **Permanent GitHub Releases setup (one-time):**
+>   1. Add **`GOOGLE_SERVICES_JSON`** under **Settings → Secrets and variables → Actions** with the contents of `app/google-services.json`.
+>   2. Create one persistent keystore locally and base64-encode it into a **`DEBUG_KEYSTORE_BASE64`** secret:
+>      ```bash
+>      keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+>      keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android | grep -E 'SHA1:|SHA256:'
+>      base64 -w 0 debug.keystore   # macOS: base64 -i debug.keystore | tr -d '\n'
+>      ```
+>   3. Add that `SHA1` and `SHA256` in **Firebase Console → Project settings → Your apps (`com.aistudio.cadence.xkqmpw`) → Add fingerprint** (and keep your `GOOGLE_SERVICES_JSON` secret updated).
 
 1. Restores `app/google-services.json` and `debug.keystore`.
 2. Runs Robolectric unit and Compose UI tests (`./gradlew :app:testDebugUnitTest`).
-3. Builds an installable APK (`Cadence-<version>-debug.apk`). When `DEBUG_KEYSTORE_BASE64` is provided, Google Sign-In and Firestore work immediately on physical devices.
-4. Publishes the APK under **GitHub → Releases** (and uploads it as a workflow artifact).
+3. Builds an installable APK (`Cadence-<version>-debug.apk`). When `DEBUG_KEYSTORE_BASE64` is registered in Firebase, Google Sign-In and Firestore work immediately on physical devices.
+4. Publishes the APK and its signing SHA-1/SHA-256 summary under **GitHub → Releases** (and uploads it as a workflow artifact).
 
 ### Optional: Publishing Signed Release Builds via CI
 To also attach a release-signed APK (`app-release.apk`), add these GitHub Repository Secrets (**Settings → Secrets and variables → Actions**):

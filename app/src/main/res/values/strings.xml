@@ -11,6 +11,7 @@
     <string name="auth_feature_weekly_title">Custom Day Window &amp; Weekly Analytics</string>
     <string name="auth_feature_weekly_desc">Set when your day starts and ends, monitor pacing, and build weekly streaks.</string>
     <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="auth_cancelled_message">Google Sign-In was cancelled. If this happens right after choosing an account, this APK\'s signing SHA-1 is not registered in Firebase Console — either use the APK exported from AI Studio Settings, or register your CI keystore\'s SHA-1 in Firebase.</string>
     <string name="nav_today">Today</string>
     <string name="nav_weekly">Weekly</string>
     <string name="nav_roadmap">Milestones</string>
